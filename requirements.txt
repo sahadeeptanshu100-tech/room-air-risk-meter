@@ -1,0 +1,5 @@
+# Core simulation and tests need only the standard library.
+# These are needed for the real-data tests and the figure.
+numpy>=1.24
+scipy>=1.10
+matplotlib>=3.7

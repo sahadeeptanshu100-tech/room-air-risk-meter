@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+title: "Room Air-Risk Meter: a CO2-based shared-air exposure monitor with a measured action loop"
+message: "If you use this software or its results, please cite it."
+type: software
+authors:
+  - family-names: Saha
+    given-names: Deeptanshu
+repository-code: "https://github.com/sahadeeptanshu100-tech/room-air-risk-meter"
+license: MIT
+abstract: >-
+  An open-source room-level air-risk meter and simulation study. It estimates
+  the rebreathed fraction of air in a crowded room from CO2, accumulates it as
+  a shared-air exposure proxy (Rudnick-Milton form of Wells-Riley), and
+  converts it into a single rate-limited instruction, logging whether anyone
+  acted and whether CO2 then fell. Benchmarked in simulation against fixed CO2
+  thresholds and a people-by-minutes rule at matched interruption rates, and
+  against real measurements for occupancy detection and cough counting.
+keywords:
+  - indoor air quality
+  - carbon dioxide
+  - ventilation
+  - airborne transmission
+  - Wells-Riley
+  - schools
