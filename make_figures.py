@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import sys
 
 import matplotlib
@@ -20,7 +21,11 @@ except (KeyError, OSError):
     focal_palette = None
 
 
-def main(path="matched_results.json", out="exposure_vs_interruptions.png"):
+HERE = pathlib.Path(__file__).resolve().parent
+
+
+def main(path=str(HERE / "results" / "matched_results.json"),
+         out=str(HERE / "results" / "exposure_vs_interruptions.png")):
     with open(path) as fh:
         R = json.load(fh)
     fams = R["families"]

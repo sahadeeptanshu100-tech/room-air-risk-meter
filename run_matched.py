@@ -9,9 +9,10 @@ bootstrap interval on the difference.
 from __future__ import annotations
 
 import json
+import pathlib
 import sys
 
-sys.path.insert(0, "/mnt/user-data/outputs/airguard")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from airguard import experiment as ex
 from run_simulations import mean, run_set, sweep_families, tune

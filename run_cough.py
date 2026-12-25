@@ -18,18 +18,21 @@ from __future__ import annotations
 
 import json
 import os
+import pathlib
 import sys
 
 import numpy as np
 from scipy.io import wavfile
 from scipy.signal import resample_poly
 
-sys.path.insert(0, "/mnt/user-data/outputs/airguard")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from airguard.cough import (clip_features, attenuate, mix_noise,
                             LoudnessBaseline, LogisticRegression, rates)
 
-ESC50 = "/home/claude/datasets/esc50"
+# Clone ESC-50 (CC BY-NC 3.0) from https://github.com/karolpiczak/ESC-50
+# and point this at it, or set the ESC50_DIR environment variable.
+ESC50 = os.environ.get("ESC50_DIR", "./esc50")
 SR = 16000
 POSITIVE = "coughing"
 # Classes used as room background for the noise test.

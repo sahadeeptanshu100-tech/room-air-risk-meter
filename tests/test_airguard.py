@@ -2,11 +2,12 @@
 
 import math
 import random
+import pathlib
 import sys
 
 import numpy as np
 
-sys.path.insert(0, "/mnt/user-data/outputs/airguard")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent))
 
 from airguard.physics import Room, SensorModel, ExposureModel, step_co2
 from airguard.engine import (BaselineTracker, SensorWatchdog, RiskEngine,

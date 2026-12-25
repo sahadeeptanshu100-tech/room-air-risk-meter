@@ -19,9 +19,10 @@ from __future__ import annotations
 
 import json
 import statistics as st
+import pathlib
 import sys
 
-sys.path.insert(0, "/mnt/user-data/outputs/airguard")
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 from airguard import experiment as ex
 from airguard.baselines import FixedThreshold, PeopleMinutes
