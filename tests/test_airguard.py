@@ -271,6 +271,20 @@ def test_distance_costs_the_right_signal_to_noise():
     assert abs(snr - (10.0 - 20 * math.log10(3.0))) < 0.2
 
 
+def test_cough_matching_is_one_to_one():
+    from pretrained.count_bouts import match
+    assert match(np.array([1.0, 1.2, 1.4]), np.array([1.2])) == 1      # one event is not three coughs
+    assert match(np.array([1.0]), np.array([0.9, 1.0, 1.1])) == 1
+    assert match(np.array([1.0, 2.0]), np.array([1.1, 2.3])) == 1      # 0.3 s late is a miss
+    assert match(np.array([]), np.array([1.0])) == 0
+
+
+def test_cough_starts_land_on_the_right_time():
+    from pretrained.count_bouts import by_network, target
+    r = {"x": np.zeros((44, 200)), "starts": np.array([0.0, 1.0, 1.3])}
+    assert np.allclose(by_network(target(r), 0.5), r["starts"], atol=0.021)
+
+
 def test_rates_count_correctly():
     r = rates([1, 1, 0, 0], [1, 0, 1, 0])
     assert (r["tp"], r["fp"], r["fn"], r["tn"]) == (1, 1, 1, 1)

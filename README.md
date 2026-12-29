@@ -11,9 +11,10 @@ whole design, and the reason for it is in the next section.
 to within 7.5% and gives clear, rate-limited advice — but **it does not beat a
 plain fixed CO₂ alarm, and a rule that just counts people and minutes beats
 it.** The cough detectors built from scratch do not work well enough to use. A
-published pretrained detector finds coughs far better, but it still cannot count
-them in continuous audio. Details in section 4, and every limitation in
-section 5.
+published pretrained detector finds coughs far better but joins quick coughs
+together. A small network added after it counts most of them one by one, but it
+still mistakes throat clearing for coughing. Details in section 4, and every
+limitation in section 5.
 
 ---
 
@@ -68,7 +69,7 @@ run_cough.py               the from-scratch cough detectors on ESC-50
 run_virtual_trial.py       how long a CO₂ prompt trial would need to be
 pretrained/                pretrained cough detectors: clips and continuous audio
 make_figures.py            the figure
-tests/test_airguard.py     24 checks
+tests/test_airguard.py     26 checks
 web/index.html             the live dashboard
 ```
 
@@ -235,7 +236,7 @@ real coughs from Coswara to the VGGish training gave no gain on ESC-50.
 There are only 40 coughs, so the intervals are wide. Whether any ESC-50 clips
 were in the pretrained models' own training data was not checked.
 
-### 4.6 Continuous recordings: finds coughs, does not count them
+### 4.6 Continuous recordings: the detector finds coughs but does not count them
 
 Clips cut around one sound are easier than real listening. The EPFL cough
 counting dataset has 15 people coughing, laughing, clearing their throat and
@@ -264,14 +265,57 @@ It came out as 0.1 every time.
 Recordings with a second person coughing in the background are kept out of the
 table, because those coughs are not labelled.
 
-**What this means for the device:** a pretrained detector could say "coughing
-happened in this period". It should not report a number of coughs. The cough
-module stays **built but not recommended**. The privacy design around it is kept
-because it is the part worth reusing: counts only, in ten-minute bins, withheld
-entirely when fewer than five people are present, to make it hard to trace a
-cough to a person.
+### 4.7 Counting coughs that run together
 
-### 4.7 How long would a trial of the prompts need to be?
+Half the coughs in these recordings start within about an eighth of a second of
+the previous one ending. EfficientSED joins them. A small network (57,169 parameters) was
+trained to mark where each cough **starts**, using the detector's output and a
+spectrogram. Each start is one count.
+
+The test is stricter than in 4.6: one detection can match only one labelled
+cough, within 0.25 s. Each group of 3 people was scored by a network that never
+saw them. Of the other 12, 9 trained it and 3 set the threshold.
+
+| Method, 3,226 coughs from 15 people | Counted | F1, as recorded | F1, simulated room |
+|---|---|---|---|
+| one count per event, threshold 0.5 | 1,229 | 0.48 [0.38, 0.56] | 0.21 [0.16, 0.26] |
+| one count per event, tuned threshold | 1,413 | 0.57 [0.52, 0.62] | 0.50 [0.45, 0.55] |
+| one count per loudness peak | 3,295 | 0.83 [0.80, 0.86] | 0.73 [0.69, 0.76] |
+| network, trained on the recordings | 2,883 | 0.92 [0.86, 0.96] | 0.67 [0.58, 0.76] |
+| **network, also trained with echo** | 2,953 | **0.93** [0.88, 0.96] | **0.85** [0.80, 0.90] |
+
+"Counted" is for the recordings as they are. The simulated room adds echo from
+2–5 m away and noise 10 dB quieter. Intervals resample people.
+
+* **The network beats the loudness rule** by 0.10 [0.07, 0.13] as recorded and
+  0.13 [0.09, 0.16] in simulated rooms.
+* **Training with echo is what makes it work at a distance.** It adds 0.18
+  [0.12, 0.25] in simulated rooms and costs nothing on the original recordings.
+* **Read F1 against luck, not against zero.** Coughs here are so close together
+  that the same detections moved to the wrong times still score 0.55 as recorded
+  and 0.51 in simulated rooms.
+
+**It is not ready for a device:**
+
+* **Throat clearing still fools it:** about 10 false counts per minute of
+  constant throat clearing. Laughing gives about 1.5.
+* **It fails for some people.** For the worst person it counted 47% of coughs, or
+  55% in simulated rooms.
+* **The number for one recording is rough.** It is off by 1.7 coughs on average
+  out of about 13, and by 3.1 in simulated rooms.
+* **Every recording has one person coughing on purpose.** Real rooms have several
+  people, sick coughs and long quiet stretches. None of that was tested.
+
+Others have counted coughs on this dataset. [Cough-E](https://arxiv.org/abs/2410.24066)
+(2024) reports F1 0.78 on five people kept private, using a different scoring
+rule and a chest-worn device, so the numbers cannot be compared directly.
+
+The cough module on the device stays **built but not recommended**. The privacy
+design around it is kept because it is the part worth reusing: counts only, in
+ten-minute bins, withheld entirely when fewer than five people are present, to
+make it hard to trace a cough to a person.
+
+### 4.8 How long would a trial of the prompts need to be?
 
 300 simulated classrooms, each day randomly a prompt day (alert above 1000 ppm)
 or a silent day. Prompts cut time above 1000 ppm from 299 to 258 minutes a day.
@@ -386,7 +430,7 @@ public already; nobody was recorded for this project.
 ## 8. Running it
 
 ```bash
-python3 tests/test_airguard.py     # 24 checks
+python3 tests/test_airguard.py     # 26 checks
 python3 run_matched.py             # the headline comparison
 python3 run_simulations.py         # tuning and the budget sweep
 python3 run_cough.py               # needs ESC-50
@@ -406,4 +450,7 @@ for f in 1 2 3 4 5; do python3 pretrained/run_clips.py train $f; done
 python3 pretrained/run_clips.py report
 python3 pretrained/count_continuous.py            # about 2 minutes
 python3 pretrained/count_continuous.py report
+for c in recorded room; do python3 pretrained/count_bouts.py features $c; done
+for f in 0 1 2 3 4; do python3 pretrained/count_bouts.py train $f; done  # about 4 minutes each
+python3 pretrained/count_bouts.py report
 ```

@@ -1,0 +1,227 @@
+{
+  "recorded": {
+    "one per event, 0.5": {
+      "coughs": 3226,
+      "counted": 1229,
+      "matched": 1061,
+      "recall": 0.329,
+      "precision": 0.863,
+      "f1": 0.476,
+      "f1_95": [
+        0.378,
+        0.556
+      ],
+      "f1 with detections moved to wrong times": 0.282,
+      "mean count error per recording": 8.0,
+      "count correlation": 0.106,
+      "counted / true, lowest and highest person": [
+        0.02,
+        0.63
+      ],
+      "false counts per minute, laugh": 0.0,
+      "false counts per minute, throat_clearing": 1.21,
+      "false counts per minute, deep_breathing": 0.0
+    },
+    "one per event, tuned": {
+      "coughs": 3226,
+      "counted": 1413,
+      "matched": 1324,
+      "recall": 0.41,
+      "precision": 0.937,
+      "f1": 0.571,
+      "f1_95": [
+        0.524,
+        0.616
+      ],
+      "f1 with detections moved to wrong times": 0.359,
+      "mean count error per recording": 7.2,
+      "count correlation": 0.182,
+      "counted / true, lowest and highest person": [
+        0.27,
+        0.61
+      ],
+      "false counts per minute, laugh": 0.05,
+      "false counts per minute, throat_clearing": 3.45,
+      "false counts per minute, deep_breathing": 0.0
+    },
+    "loudness peaks": {
+      "coughs": 3226,
+      "counted": 3295,
+      "matched": 2704,
+      "recall": 0.838,
+      "precision": 0.821,
+      "f1": 0.829,
+      "f1_95": [
+        0.801,
+        0.859
+      ],
+      "f1 with detections moved to wrong times": 0.525,
+      "mean count error per recording": 3.22,
+      "count correlation": 0.377,
+      "counted / true, lowest and highest person": [
+        0.56,
+        1.35
+      ],
+      "false counts per minute, laugh": 0.18,
+      "false counts per minute, throat_clearing": 9.77,
+      "false counts per minute, deep_breathing": 0.0
+    },
+    "network, trained as recorded": {
+      "coughs": 3226,
+      "counted": 2883,
+      "matched": 2797,
+      "recall": 0.867,
+      "precision": 0.97,
+      "f1": 0.916,
+      "f1_95": [
+        0.864,
+        0.956
+      ],
+      "f1 with detections moved to wrong times": 0.545,
+      "mean count error per recording": 1.86,
+      "count correlation": 0.521,
+      "counted / true, lowest and highest person": [
+        0.43,
+        1.1
+      ],
+      "false counts per minute, laugh": 0.28,
+      "false counts per minute, throat_clearing": 5.15,
+      "false counts per minute, deep_breathing": 0.02
+    },
+    "network, trained with echo too": {
+      "coughs": 3226,
+      "counted": 2953,
+      "matched": 2861,
+      "recall": 0.887,
+      "precision": 0.969,
+      "f1": 0.926,
+      "f1_95": [
+        0.879,
+        0.962
+      ],
+      "f1 with detections moved to wrong times": 0.55,
+      "mean count error per recording": 1.65,
+      "count correlation": 0.546,
+      "counted / true, lowest and highest person": [
+        0.47,
+        1.05
+      ],
+      "false counts per minute, laugh": 1.45,
+      "false counts per minute, throat_clearing": 10.5,
+      "false counts per minute, deep_breathing": 0.02
+    }
+  },
+  "room": {
+    "one per event, 0.5": {
+      "coughs": 3226,
+      "counted": 426,
+      "matched": 384,
+      "recall": 0.119,
+      "precision": 0.901,
+      "f1": 0.21,
+      "f1_95": [
+        0.155,
+        0.262
+      ],
+      "f1 with detections moved to wrong times": 0.126,
+      "mean count error per recording": 11.12,
+      "count correlation": 0.106,
+      "counted / true, lowest and highest person": [
+        0.01,
+        0.31
+      ],
+      "false counts per minute, laugh": 0.0,
+      "false counts per minute, throat_clearing": 0.05,
+      "false counts per minute, deep_breathing": 0.0
+    },
+    "one per event, tuned": {
+      "coughs": 3226,
+      "counted": 1171,
+      "matched": 1100,
+      "recall": 0.341,
+      "precision": 0.939,
+      "f1": 0.5,
+      "f1_95": [
+        0.447,
+        0.553
+      ],
+      "f1 with detections moved to wrong times": 0.317,
+      "mean count error per recording": 8.15,
+      "count correlation": 0.185,
+      "counted / true, lowest and highest person": [
+        0.18,
+        0.53
+      ],
+      "false counts per minute, laugh": 0.25,
+      "false counts per minute, throat_clearing": 3.07,
+      "false counts per minute, deep_breathing": 0.0
+    },
+    "loudness peaks": {
+      "coughs": 3226,
+      "counted": 2537,
+      "matched": 2091,
+      "recall": 0.648,
+      "precision": 0.824,
+      "f1": 0.726,
+      "f1_95": [
+        0.685,
+        0.763
+      ],
+      "f1 with detections moved to wrong times": 0.469,
+      "mean count error per recording": 4.83,
+      "count correlation": 0.25,
+      "counted / true, lowest and highest person": [
+        0.37,
+        1.12
+      ],
+      "false counts per minute, laugh": 0.94,
+      "false counts per minute, throat_clearing": 7.16,
+      "false counts per minute, deep_breathing": 0.02
+    },
+    "network, trained as recorded": {
+      "coughs": 3226,
+      "counted": 1681,
+      "matched": 1647,
+      "recall": 0.511,
+      "precision": 0.98,
+      "f1": 0.671,
+      "f1_95": [
+        0.576,
+        0.761
+      ],
+      "f1 with detections moved to wrong times": 0.398,
+      "mean count error per recording": 6.22,
+      "count correlation": 0.176,
+      "counted / true, lowest and highest person": [
+        0.17,
+        0.88
+      ],
+      "false counts per minute, laugh": 0.37,
+      "false counts per minute, throat_clearing": 1.17,
+      "false counts per minute, deep_breathing": 0.0
+    },
+    "network, trained with echo too": {
+      "coughs": 3226,
+      "counted": 2560,
+      "matched": 2463,
+      "recall": 0.763,
+      "precision": 0.962,
+      "f1": 0.851,
+      "f1_95": [
+        0.803,
+        0.895
+      ],
+      "f1 with detections moved to wrong times": 0.511,
+      "mean count error per recording": 3.09,
+      "count correlation": 0.344,
+      "counted / true, lowest and highest person": [
+        0.55,
+        1.01
+      ],
+      "false counts per minute, laugh": 3.44,
+      "false counts per minute, throat_clearing": 7.78,
+      "false counts per minute, deep_breathing": 0.33
+    }
+  },
+  "average coughs per cough recording": 12.8
+}
