@@ -1,0 +1,13 @@
+# Only for the scripts in this folder, on top of ../requirements.txt.
+torch
+torchaudio
+torchvision
+pyroomacoustics
+timescoring
+timm
+nnAudio
+rotary_embedding_torch
+einops
+transformers
+librosa
+av

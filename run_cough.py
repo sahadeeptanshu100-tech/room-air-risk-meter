@@ -27,7 +27,7 @@ from scipy.signal import resample_poly
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
-from airguard.cough import (clip_features, attenuate, mix_noise,
+from airguard.cough import (clip_features, cough_at_distance,
                             LoudnessBaseline, LogisticRegression, rates)
 
 # Clone ESC-50 (CC BY-NC 3.0) from https://github.com/karolpiczak/ESC-50
@@ -82,11 +82,9 @@ def build(meta, rng, distance_m=1.0, snr_db=None, noise_bank=None):
     X, y, folds = [], [], []
     for row in meta:
         x = read_clip(row["file"])
-        if distance_m > 1.0:
-            x = attenuate(x, distance_m)
         if snr_db is not None and noise_bank:
             n = noise_bank[rng.integers(len(noise_bank))]
-            x = mix_noise(x, n, snr_db, rng)
+            x = cough_at_distance(x, n, distance_m, snr_db, rng)
         X.append(clip_features(x, SR))
         y.append(1 if row["category"] == POSITIVE else 0)
         folds.append(row["fold"])
@@ -122,17 +120,19 @@ def main():
 
     conditions = [
         ("clean, 1 m", 1.0, None),
-        ("3 m away", 3.0, None),
+        # Background level is set at 1 m and stays put when the cough moves away.
         ("1 m, 10 dB background", 1.0, 10.0),
-        ("1 m, 0 dB background", 1.0, 0.0),
-        ("3 m, 10 dB background", 3.0, 10.0),
+        ("3 m, same background", 3.0, 10.0),
+        ("5 m, same background", 5.0, 10.0),
     ]
 
     for label, dist, snr in conditions:
         X, y, folds = build(meta, rng, dist, snr, noise_bank)
         base = agg(cross_validate(X, y, folds, LoudnessBaseline))
-        mod = agg(cross_validate(X, y, folds, LogisticRegression,
-                                 lr=0.5, epochs=800))
+        mod = agg(cross_validate(X, y, folds, LogisticRegression))
+        # Extrapolated from separate clips. It
+        # ranks detectors; it is not the rate in a real room. For continuous
+        # recordings see pretrained/count_continuous.py.
         fp_per_hour_base = base["fp_rate"] * 720   # 5 s clips -> 720 per hour
         fp_per_hour_mod = mod["fp_rate"] * 720
         print(f"\n{label}")
@@ -154,7 +154,7 @@ def main():
     confusion = {}
     for f in sorted(set(folds)):
         tr, te = folds != f, folds == f
-        m = LogisticRegression(lr=0.5, epochs=800).fit(X[tr], y[tr])
+        m = LogisticRegression().fit(X[tr], y[tr])
         pred = m.predict(X[te])
         idx = np.where(te)[0]
         for j, p in zip(idx, pred):

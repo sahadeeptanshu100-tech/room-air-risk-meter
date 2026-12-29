@@ -13,7 +13,8 @@ from airguard.physics import Room, SensorModel, ExposureModel, step_co2
 from airguard.engine import (BaselineTracker, SensorWatchdog, RiskEngine,
                              ActionAdviser, estimate_ach_from_decay,
                              estimate_ach_steady_state)
-from airguard.cough import (PrivateCoughCounter, clip_features, mix_noise,
+from airguard.cough import (PrivateCoughCounter, clip_features, cough_at_distance,
+                            mix_noise,
                             LogisticRegression, f1_score, rates)
 from airguard import experiment as ex
 
@@ -235,6 +236,39 @@ def test_logistic_regression_learns_a_separable_problem():
     y = np.array([0] * 200 + [1] * 200)
     m = LogisticRegression().fit(X, y)
     assert f1_score(y, m.predict(X)) > 0.95
+
+
+def test_logistic_regression_converges_on_unbalanced_data():
+    # The old fixed-step version failed this: it never reached the minimum.
+    rng = np.random.default_rng(3)
+    y = (np.arange(1000) < 20).astype(float)
+    X = rng.normal(0, 1, (1000, 30)) @ rng.normal(0, 1, (30, 30)) + 0.5 * y[:, None]
+    m = LogisticRegression().fit(X, y)
+    Z = (X - m.mu) / m.sd
+    _, g = m.loss_and_gradient(np.append(m.w, m.b), Z, y)
+    assert m.converged and np.abs(g).max() < 1e-3
+
+
+def test_distance_changes_what_the_detector_sees():
+    # The old 3 m test was the 1 m test again: peak scaling undid the distance.
+    sr = 16000
+    rng = np.random.default_rng(4)
+    x = np.zeros(sr, dtype=np.float32)
+    x[8000:9000] = rng.normal(0, 0.5, 1000)
+    n = rng.normal(0, 0.1, sr).astype(np.float32)
+    near = clip_features(cough_at_distance(x, n, 1.0, 10.0, np.random.default_rng(5)), sr)
+    far = clip_features(cough_at_distance(x, n, 3.0, 10.0, np.random.default_rng(5)), sr)
+    assert np.abs(near - far).max() > 0.5
+    assert far[-3] < near[-3]                 # the burst stands out less from 3 m
+
+
+def test_distance_costs_the_right_signal_to_noise():
+    rng = np.random.default_rng(6)
+    x = rng.normal(0, 1, 16000).astype(np.float32)
+    n = rng.normal(0, 1, 16000).astype(np.float32)
+    noise = cough_at_distance(x, n, 3.0, 10.0, rng) - x / 3.0
+    snr = 10 * math.log10(np.mean((x / 3.0) ** 2) / np.mean(noise ** 2))
+    assert abs(snr - (10.0 - 20 * math.log10(3.0))) < 0.2
 
 
 def test_rates_count_correctly():

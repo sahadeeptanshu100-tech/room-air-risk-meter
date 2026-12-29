@@ -10,8 +10,10 @@ whole design, and the reason for it is in the next section.
 **What the study found, up front:** the meter works — it estimates ventilation
 to within 7.5% and gives clear, rate-limited advice — but **it does not beat a
 plain fixed CO₂ alarm, and a rule that just counts people and minutes beats
-it.** The cough module does not work well enough to use. Details in section 4,
-and every limitation in section 5.
+it.** The cough detectors built from scratch do not work well enough to use. A
+published pretrained detector finds coughs far better, but it still cannot count
+them in continuous audio. Details in section 4, and every limitation in
+section 5.
 
 ---
 
@@ -62,9 +64,11 @@ airguard/occupancy_real.py occupancy from CO₂, tested on real measurements
 airguard/cough.py          privacy-first cough counting and its detectors
 run_simulations.py         tuning and the alert-budget sweep
 run_matched.py             the headline comparison at matched interruption rates
-run_cough.py               the cough detection test on ESC-50
+run_cough.py               the from-scratch cough detectors on ESC-50
+run_virtual_trial.py       how long a CO₂ prompt trial would need to be
+pretrained/                pretrained cough detectors: clips and continuous audio
 make_figures.py            the figure
-tests/test_airguard.py     21 checks
+tests/test_airguard.py     24 checks
 web/index.html             the live dashboard
 ```
 
@@ -176,7 +180,7 @@ tuned on one period of one office does not transfer to another period of the
 same office. Nothing here supports putting a learned occupancy model on a
 device, and the system does not depend on one.
 
-### 4.4 Cough counting — it does not work well enough to ship
+### 4.4 Cough detectors built from scratch: not usable
 
 Tested on ESC-50 (2,000 clips, 40 of them coughing, the dataset's own five folds
 so clips from one source recording stay together). Positives are coughs;
@@ -184,27 +188,104 @@ negatives include sneezing, breathing, laughing and snoring.
 
 | Condition | Loudness spike (F1) | Log-mel model (F1) | False alarms/hour (model) |
 |---|---|---|---|
-| clean, 1 m | **0.21** | 0.14 | ~125 |
-| 3 m away | **0.21** | 0.09 | ~125 |
-| 1 m, 10 dB background | 0.09 | **0.18** | ~80 |
-| 1 m, 0 dB background | 0.09 | **0.12** | ~126 |
-| 3 m, 10 dB background | 0.13 | **0.15** | ~115 |
+| clean, 1 m | **0.21** | 0.15 | ~105 |
+| 1 m, 10 dB background | 0.09 | **0.18** | ~74 |
+| 3 m, same background | 0.09 | **0.16** | ~90 |
+| 5 m, same background | 0.08 | **0.09** | ~120 |
 
-Most common false positives: a wooden door knock (34), sneezing (29), a dog
-(20), breaking glass (19), sipping a drink (17).
+False alarms per hour are extrapolated from five-second clips, so treat them as
+a rough guide. Most common false positives: sneezing (34), a door knock (30),
+breaking glass (27), sipping a drink (17).
 
-**Neither detector is usable.** Best F1 is 0.21, and at roughly 40–125 false
-alarms an hour a counter would report noise. The model gets better recall than
-the loudness rule but worse precision, and the loudness rule is better in clean
-conditions while the model is better in noise — the two trade places depending
-on the room, which is its own warning.
+**Neither detector is usable.** 40 positive examples, 32 in each training split,
+is far too few to learn from.
 
-The honest reading: 40 positive examples is far too few, and the published
-systems that do work used far more data and were tuned on the rooms they ran in.
-The cough module is therefore **built but not recommended**, and the privacy
-design around it is kept because it is the part worth reusing: counts only, in
-ten-minute bins, withheld entirely when fewer than five people are present, so a
-cough can never be traced to a person.
+**Two mistakes in the first version of this test are now fixed:**
+
+* **The "3 m away" test did nothing.** The clip was made quieter, then scaled
+  back to full volume before the features were computed, so the model saw the
+  same input. Now the background noise stays at a fixed level while the cough
+  gets quieter with distance.
+* **The classifier had not finished training.** Its step size was too large to
+  settle, so scores depended on when it stopped. It now trains until it
+  converges. The conclusion did not change.
+
+### 4.5 Pretrained cough detectors on the same clips
+
+Two models that had already learned from large audio collections:
+
+* **VGGish**, kept frozen, with a small classifier trained on top (the approach
+  in the FluSense group's later work).
+* **EfficientSED** (`fmn10_strong`), used exactly as published with its usual
+  threshold of 0.5 and no training here.
+
+F1 on all 2,000 clips, with 95% bootstrap intervals:
+
+| Condition | VGGish, trained with noise | VGGish, also with speech and echo | EfficientSED |
+|---|---|---|---|
+| clean | 0.69 [0.58, 0.79] | 0.72 [0.61, 0.82] | **0.93** [0.86, 0.98] |
+| noise as loud as the clip (0 dB) | 0.49 [0.32, 0.62] | 0.42 [0.25, 0.58] | **0.58** [0.40, 0.71] |
+| background speech, 5 dB quieter | 0.32 [0.21, 0.42] | 0.49 [0.35, 0.62] | **0.81** [0.69, 0.91] |
+| simulated room, 2–5 m, 10 dB noise | 0.43 [0.29, 0.56] | 0.51 [0.36, 0.65] | **0.74** [0.61, 0.85] |
+
+On clean clips EfficientSED found 39 of 40 coughs, with 5 false alarms in 1,960
+other clips, all of them sneezes. In loud noise it found only 17 of 40. Adding
+real coughs from Coswara to the VGGish training gave no gain on ESC-50.
+
+There are only 40 coughs, so the intervals are wide. Whether any ESC-50 clips
+were in the pretrained models' own training data was not checked.
+
+### 4.6 Continuous recordings: finds coughs, does not count them
+
+Clips cut around one sound are easier than real listening. The EPFL cough
+counting dataset has 15 people coughing, laughing, clearing their throat and
+breathing deeply while sitting or walking, with silence, music or traffic behind
+them. The microphone is worn on the body, so this is not a test of a wall sensor.
+
+| EfficientSED on 3,205 labelled coughs | Threshold 0.5 | Threshold 0.1 |
+|---|---|---|
+| coughs found | 47% | 91% |
+| precision | 88% | 91% |
+| F1, 95% interval over people | 0.62 [0.49, 0.72] | 0.91 [0.88, 0.94] |
+| worst and best person, coughs found | 2% to 83% | 60% to 100% |
+| throat-clearing recordings, false alarms/hour | 80 | 567 |
+| separate coughs counted, of 3,226 labelled | 1,232 | 1,650 |
+
+For each person, the lower threshold was picked using only the other 14 people.
+It came out as 0.1 every time.
+
+* **The usual threshold misses half the coughs**, and nearly all of one
+  person's.
+* **A lower threshold finds them but mistakes throat clearing for coughing.**
+* **Neither one counts.** Coughs in a quick run merge into one event, so the
+  count is about half the true number at best, and it barely follows the true
+  count from one recording to the next (correlation 0.11 and 0.31).
+
+Recordings with a second person coughing in the background are kept out of the
+table, because those coughs are not labelled.
+
+**What this means for the device:** a pretrained detector could say "coughing
+happened in this period". It should not report a number of coughs. The cough
+module stays **built but not recommended**. The privacy design around it is kept
+because it is the part worth reusing: counts only, in ten-minute bins, withheld
+entirely when fewer than five people are present, to make it hard to trace a
+cough to a person.
+
+### 4.7 How long would a trial of the prompts need to be?
+
+300 simulated classrooms, each day randomly a prompt day (alert above 1000 ppm)
+or a silent day. Prompts cut time above 1000 ppm from 299 to 258 minutes a day.
+Share of simulated trials that would detect that:
+
+| Windows can be opened on | 10 days | 30 days | 60 days |
+|---|---|---|---|
+| every day | 29% | 59% | 72% |
+| half the days | 9% | 26% | 45% |
+| no days (check: should be about 5%) | 5% | 6% | 5% |
+
+A trial in one classroom would need more than 60 school days to be reliable. How
+often people act on a prompt is assumed here, not measured, so this cannot show
+that prompts work.
 
 ---
 
@@ -239,6 +320,10 @@ prediction of what any real room would do.
 Air is not perfectly mixed. The simulation models this and the decay-based
 ventilation estimate survives it, but a single wall sensor in a large hall can
 still misjudge what people near the far wall are breathing.
+
+**No cough result here comes from a real room.**
+Echo and distance are simulated, and the continuous recordings use a microphone
+worn by the person coughing. A wall microphone in a busy room will do worse.
 
 **A dead sensor can still speak twice.**
 The watchdog needs 30 minutes of a motionless reading to be sure the sensor has
@@ -287,15 +372,38 @@ one nobody in the reviewed literature has done, and it is the one worth doing.
 
 * **UCI Occupancy Detection** (Candanedo & Feldheim) — CC BY 4.0.
 * **ESC-50** (Piczak) — CC BY-NC 3.0, non-commercial.
+* **Coswara** (Indian Institute of Science) — CC BY 4.0.
+* **EPFL edge-AI cough counting dataset** (Orlandic et al.,
+  [Zenodo 7562332](https://zenodo.org/records/7562332)) — CC BY 4.0.
+* **EfficientSED** (Schmid et al.,
+  [code and weights](https://github.com/theMoro/EfficientSED)) — MIT.
+* **VGGish** weights from the
+  [torchvggish](https://github.com/harritaylor/torchvggish) v0.1 release.
 
-Both are downloaded at run time and are not redistributed here.
+None of the audio or model weights are redistributed here. All recordings were
+public already; nobody was recorded for this project.
 
 ## 8. Running it
 
 ```bash
-python3 tests/test_airguard.py     # 21 checks
+python3 tests/test_airguard.py     # 24 checks
 python3 run_matched.py             # the headline comparison
 python3 run_simulations.py         # tuning and the budget sweep
 python3 run_cough.py               # needs ESC-50
+python3 run_virtual_trial.py       # simulated prompt trial, about 2 minutes
 python3 make_figures.py            # needs simulation_results.json
+```
+
+The pretrained detectors need more packages and downloads. The docstring in each
+file says where its data goes.
+
+```bash
+pip install -r pretrained/requirements.txt
+for s in esc_clean esc_noise esc_speech esc_room esc_train cos_clean cos_train cos_room; do
+  python3 pretrained/run_clips.py features $s     # up to 6 minutes each
+done
+for f in 1 2 3 4 5; do python3 pretrained/run_clips.py train $f; done
+python3 pretrained/run_clips.py report
+python3 pretrained/count_continuous.py            # about 2 minutes
+python3 pretrained/count_continuous.py report
 ```
