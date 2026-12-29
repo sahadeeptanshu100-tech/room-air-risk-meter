@@ -1,0 +1,325 @@
+{
+  "esc_clean": {
+    "VGGish, noise only": {
+      "f1": 0.69,
+      "f1_95": [
+        0.58,
+        0.79
+      ],
+      "coughs": 40,
+      "found": 34,
+      "others": 1960,
+      "false_alarms": 25,
+      "mistaken_for_coughs": {
+        "sneezing": 16,
+        "laughing": 4,
+        "hand_saw": 2,
+        "pig": 2,
+        "brushing_teeth": 1
+      }
+    },
+    "VGGish, noise + speech + echo": {
+      "f1": 0.72,
+      "f1_95": [
+        0.61,
+        0.82
+      ],
+      "coughs": 40,
+      "found": 34,
+      "others": 1960,
+      "false_alarms": 20,
+      "mistaken_for_coughs": {
+        "sneezing": 14,
+        "laughing": 3,
+        "hand_saw": 2,
+        "brushing_teeth": 1
+      }
+    },
+    "VGGish, all + Coswara coughs": {
+      "f1": 0.65,
+      "f1_95": [
+        0.53,
+        0.76
+      ],
+      "coughs": 40,
+      "found": 29,
+      "others": 1960,
+      "false_alarms": 20,
+      "mistaken_for_coughs": {
+        "sneezing": 8,
+        "laughing": 4,
+        "hand_saw": 3,
+        "pig": 2,
+        "breathing": 1
+      }
+    },
+    "EfficientSED, as published": {
+      "f1": 0.93,
+      "f1_95": [
+        0.86,
+        0.98
+      ],
+      "coughs": 40,
+      "found": 39,
+      "others": 1960,
+      "false_alarms": 5,
+      "mistaken_for_coughs": {
+        "sneezing": 5
+      }
+    }
+  },
+  "esc_noise": {
+    "VGGish, noise only": {
+      "f1": 0.49,
+      "f1_95": [
+        0.32,
+        0.62
+      ],
+      "coughs": 40,
+      "found": 17,
+      "others": 1960,
+      "false_alarms": 13,
+      "mistaken_for_coughs": {
+        "sneezing": 6,
+        "pig": 2,
+        "can_opening": 1,
+        "door_wood_knock": 1,
+        "fireworks": 1
+      }
+    },
+    "VGGish, noise + speech + echo": {
+      "f1": 0.42,
+      "f1_95": [
+        0.25,
+        0.58
+      ],
+      "coughs": 40,
+      "found": 12,
+      "others": 1960,
+      "false_alarms": 5,
+      "mistaken_for_coughs": {
+        "sneezing": 3,
+        "insects": 1,
+        "pig": 1
+      }
+    },
+    "VGGish, all + Coswara coughs": {
+      "f1": 0.32,
+      "f1_95": [
+        0.15,
+        0.47
+      ],
+      "coughs": 40,
+      "found": 9,
+      "others": 1960,
+      "false_alarms": 8,
+      "mistaken_for_coughs": {
+        "pig": 3,
+        "dog": 2,
+        "frog": 1,
+        "laughing": 1,
+        "sneezing": 1
+      }
+    },
+    "EfficientSED, as published": {
+      "f1": 0.58,
+      "f1_95": [
+        0.4,
+        0.71
+      ],
+      "coughs": 40,
+      "found": 17,
+      "others": 1960,
+      "false_alarms": 2,
+      "mistaken_for_coughs": {
+        "crying_baby": 1,
+        "sneezing": 1
+      }
+    }
+  },
+  "esc_speech": {
+    "VGGish, noise only": {
+      "f1": 0.32,
+      "f1_95": [
+        0.21,
+        0.42
+      ],
+      "coughs": 40,
+      "found": 21,
+      "others": 1960,
+      "false_alarms": 70,
+      "mistaken_for_coughs": {
+        "laughing": 9,
+        "cow": 5,
+        "door_wood_knock": 4,
+        "hen": 4,
+        "sneezing": 4
+      }
+    },
+    "VGGish, noise + speech + echo": {
+      "f1": 0.49,
+      "f1_95": [
+        0.35,
+        0.62
+      ],
+      "coughs": 40,
+      "found": 20,
+      "others": 1960,
+      "false_alarms": 21,
+      "mistaken_for_coughs": {
+        "laughing": 4,
+        "sneezing": 4,
+        "hand_saw": 3,
+        "dog": 2,
+        "hen": 2
+      }
+    },
+    "VGGish, all + Coswara coughs": {
+      "f1": 0.45,
+      "f1_95": [
+        0.32,
+        0.57
+      ],
+      "coughs": 40,
+      "found": 21,
+      "others": 1960,
+      "false_alarms": 32,
+      "mistaken_for_coughs": {
+        "laughing": 6,
+        "sneezing": 5,
+        "breathing": 3,
+        "dog": 3,
+        "hand_saw": 3
+      }
+    },
+    "EfficientSED, as published": {
+      "f1": 0.81,
+      "f1_95": [
+        0.69,
+        0.91
+      ],
+      "coughs": 40,
+      "found": 30,
+      "others": 1960,
+      "false_alarms": 4,
+      "mistaken_for_coughs": {
+        "sneezing": 4
+      }
+    }
+  },
+  "esc_room": {
+    "VGGish, noise only": {
+      "f1": 0.43,
+      "f1_95": [
+        0.29,
+        0.56
+      ],
+      "coughs": 40,
+      "found": 18,
+      "others": 1960,
+      "false_alarms": 25,
+      "mistaken_for_coughs": {
+        "water_drops": 5,
+        "clock_tick": 4,
+        "sneezing": 4,
+        "door_wood_knock": 3,
+        "laughing": 3
+      }
+    },
+    "VGGish, noise + speech + echo": {
+      "f1": 0.51,
+      "f1_95": [
+        0.36,
+        0.65
+      ],
+      "coughs": 40,
+      "found": 19,
+      "others": 1960,
+      "false_alarms": 15,
+      "mistaken_for_coughs": {
+        "sneezing": 5,
+        "laughing": 3,
+        "water_drops": 3,
+        "drinking_sipping": 2,
+        "clock_tick": 1
+      }
+    },
+    "VGGish, all + Coswara coughs": {
+      "f1": 0.44,
+      "f1_95": [
+        0.3,
+        0.56
+      ],
+      "coughs": 40,
+      "found": 19,
+      "others": 1960,
+      "false_alarms": 28,
+      "mistaken_for_coughs": {
+        "clock_tick": 8,
+        "drinking_sipping": 3,
+        "laughing": 3,
+        "fireworks": 2,
+        "pig": 2
+      }
+    },
+    "EfficientSED, as published": {
+      "f1": 0.74,
+      "f1_95": [
+        0.61,
+        0.85
+      ],
+      "coughs": 40,
+      "found": 27,
+      "others": 1960,
+      "false_alarms": 6,
+      "mistaken_for_coughs": {
+        "sneezing": 6
+      }
+    }
+  },
+  "cos_room": {
+    "VGGish, noise only": {
+      "f1": 0.41,
+      "f1_95": [
+        0.36,
+        0.47
+      ],
+      "coughs": 350,
+      "found": 96,
+      "others": 358,
+      "false_alarms": 19,
+      "mistaken_for_coughs": {
+        "counting-normal": 19
+      }
+    },
+    "VGGish, noise + speech + echo": {
+      "f1": 0.42,
+      "f1_95": [
+        0.36,
+        0.47
+      ],
+      "coughs": 350,
+      "found": 96,
+      "others": 358,
+      "false_alarms": 15,
+      "mistaken_for_coughs": {
+        "counting-normal": 15
+      }
+    },
+    "VGGish, all + Coswara coughs": {
+      "f1": 0.9,
+      "f1_95": [
+        0.88,
+        0.92
+      ],
+      "coughs": 350,
+      "found": 301,
+      "others": 358,
+      "false_alarms": 16,
+      "mistaken_for_coughs": {
+        "counting-normal": 15,
+        "breathing-deep": 1
+      }
+    }
+  }
+}

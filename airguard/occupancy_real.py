@@ -95,7 +95,7 @@ def evaluate_occupancy(train_path: str, test_paths: list) -> dict:
         if acc > best_acc:
             best_t, best_acc = float(t), acc
 
-    model = LogisticRegression(lr=0.5, epochs=1500).fit(X_tr, y_tr)
+    model = LogisticRegression().fit(X_tr, y_tr)
 
     results = {"train_rows": int(len(y_tr)), "threshold_ppm": best_t,
                "majority_class": majority, "test": []}

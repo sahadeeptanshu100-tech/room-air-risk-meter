@@ -1,0 +1,295 @@
+{
+  "people": 15,
+  "threshold 0.5": {
+    "cough recordings": {
+      "recordings": 252,
+      "hours": 0.65,
+      "coughs": 3205,
+      "found": 1517,
+      "false_alarms": 203,
+      "recall": 0.473,
+      "precision": 0.882,
+      "f1": 0.616,
+      "false_alarms_per_hour": 310.2
+    },
+    "f1 95% interval": [
+      0.488,
+      0.718
+    ],
+    "recall, worst and best person": [
+      0.023,
+      0.825
+    ],
+    "coughs labelled": 3226,
+    "coughs counted": 1232,
+    "count correlation per recording": 0.109,
+    "false alarms per hour, laugh": 0.0,
+    "false alarms per hour, throat_clearing": 79.6,
+    "false alarms per hour, deep_breathing": 0.0
+  },
+  "threshold picked on the other people": {
+    "cough recordings": {
+      "recordings": 252,
+      "hours": 0.65,
+      "coughs": 3205,
+      "found": 2910,
+      "false_alarms": 279,
+      "recall": 0.908,
+      "precision": 0.913,
+      "f1": 0.91,
+      "false_alarms_per_hour": 426.4
+    },
+    "f1 95% interval": [
+      0.876,
+      0.936
+    ],
+    "recall, worst and best person": [
+      0.596,
+      1.0
+    ],
+    "coughs labelled": 3226,
+    "coughs counted": 1650,
+    "count correlation per recording": 0.305,
+    "false alarms per hour, laugh": 15.1,
+    "false alarms per hour, throat_clearing": 566.9,
+    "false alarms per hour, deep_breathing": 0.0
+  },
+  "picked thresholds": {
+    "14287": 0.1,
+    "14342": 0.1,
+    "14547": 0.1,
+    "20794": 0.1,
+    "38936": 0.1,
+    "47779": 0.1,
+    "49661": 0.1,
+    "55502": 0.1,
+    "74768": 0.1,
+    "76918": 0.1,
+    "84479": 0.1,
+    "86463": 0.1,
+    "87369": 0.1,
+    "87447": 0.1,
+    "97706": 0.1
+  },
+  "every threshold (picked on the same people, so optimistic)": {
+    "0.5": {
+      "cough recordings": {
+        "recordings": 252,
+        "hours": 0.65,
+        "coughs": 3205,
+        "found": 1517,
+        "false_alarms": 203,
+        "recall": 0.473,
+        "precision": 0.882,
+        "f1": 0.616,
+        "false_alarms_per_hour": 310.2
+      },
+      "f1 95% interval": [
+        0.488,
+        0.718
+      ],
+      "recall, worst and best person": [
+        0.023,
+        0.825
+      ],
+      "coughs labelled": 3226,
+      "coughs counted": 1232,
+      "count correlation per recording": 0.109,
+      "false alarms per hour, laugh": 0.0,
+      "false alarms per hour, throat_clearing": 79.6,
+      "false alarms per hour, deep_breathing": 0.0
+    },
+    "0.3": {
+      "cough recordings": {
+        "recordings": 252,
+        "hours": 0.65,
+        "coughs": 3205,
+        "found": 2397,
+        "false_alarms": 199,
+        "recall": 0.748,
+        "precision": 0.923,
+        "f1": 0.826,
+        "false_alarms_per_hour": 304.1
+      },
+      "f1 95% interval": [
+        0.743,
+        0.894
+      ],
+      "recall, worst and best person": [
+        0.206,
+        0.995
+      ],
+      "coughs labelled": 3226,
+      "coughs counted": 1486,
+      "count correlation per recording": 0.153,
+      "false alarms per hour, laugh": 1.4,
+      "false alarms per hour, throat_clearing": 214.1,
+      "false alarms per hour, deep_breathing": 0.0
+    },
+    "0.2": {
+      "cough recordings": {
+        "recordings": 252,
+        "hours": 0.65,
+        "coughs": 3205,
+        "found": 2659,
+        "false_alarms": 202,
+        "recall": 0.83,
+        "precision": 0.929,
+        "f1": 0.877,
+        "false_alarms_per_hour": 308.7
+      },
+      "f1 95% interval": [
+        0.818,
+        0.921
+      ],
+      "recall, worst and best person": [
+        0.358,
+        1.0
+      ],
+      "coughs labelled": 3226,
+      "coughs counted": 1534,
+      "count correlation per recording": 0.229,
+      "false alarms per hour, laugh": 2.8,
+      "false alarms per hour, throat_clearing": 319.8,
+      "false alarms per hour, deep_breathing": 0.0
+    },
+    "0.1": {
+      "cough recordings": {
+        "recordings": 252,
+        "hours": 0.65,
+        "coughs": 3205,
+        "found": 2910,
+        "false_alarms": 279,
+        "recall": 0.908,
+        "precision": 0.913,
+        "f1": 0.91,
+        "false_alarms_per_hour": 426.4
+      },
+      "f1 95% interval": [
+        0.876,
+        0.936
+      ],
+      "recall, worst and best person": [
+        0.596,
+        1.0
+      ],
+      "coughs labelled": 3226,
+      "coughs counted": 1650,
+      "count correlation per recording": 0.305,
+      "false alarms per hour, laugh": 15.1,
+      "false alarms per hour, throat_clearing": 566.9,
+      "false alarms per hour, deep_breathing": 0.0
+    },
+    "0.05": {
+      "cough recordings": {
+        "recordings": 252,
+        "hours": 0.65,
+        "coughs": 3205,
+        "found": 3044,
+        "false_alarms": 376,
+        "recall": 0.95,
+        "precision": 0.89,
+        "f1": 0.919,
+        "false_alarms_per_hour": 574.6
+      },
+      "f1 95% interval": [
+        0.904,
+        0.932
+      ],
+      "recall, worst and best person": [
+        0.789,
+        1.0
+      ],
+      "coughs labelled": 3226,
+      "coughs counted": 1661,
+      "count correlation per recording": 0.224,
+      "false alarms per hour, laugh": 26.2,
+      "false alarms per hour, throat_clearing": 933.4,
+      "false alarms per hour, deep_breathing": 0.0
+    }
+  },
+  "background with someone else coughing, 0.5": {
+    "cough recordings": {
+      "recordings": 84,
+      "hours": 0.22,
+      "coughs": 1062,
+      "found": 653,
+      "false_alarms": 131,
+      "recall": 0.615,
+      "precision": 0.833,
+      "f1": 0.707,
+      "false_alarms_per_hour": 601.4
+    },
+    "f1 95% interval": [
+      0.589,
+      0.8
+    ],
+    "recall, worst and best person": [
+      0.147,
+      0.984
+    ],
+    "coughs labelled": 1068,
+    "coughs counted": 609,
+    "count correlation per recording": -0.061,
+    "false alarms per hour, laugh": 4.3,
+    "false alarms per hour, throat_clearing": 634.3,
+    "false alarms per hour, deep_breathing": 1047.7
+  },
+  "cough recordings by condition, 0.5": {
+    "background=music": {
+      "recordings": 84,
+      "hours": 0.23,
+      "coughs": 1127,
+      "found": 516,
+      "false_alarms": 53,
+      "recall": 0.458,
+      "precision": 0.907,
+      "f1": 0.608,
+      "false_alarms_per_hour": 231.7
+    },
+    "background=nothing": {
+      "recordings": 84,
+      "hours": 0.21,
+      "coughs": 991,
+      "found": 547,
+      "false_alarms": 89,
+      "recall": 0.552,
+      "precision": 0.86,
+      "f1": 0.672,
+      "false_alarms_per_hour": 434.0
+    },
+    "background=traffic": {
+      "recordings": 84,
+      "hours": 0.22,
+      "coughs": 1087,
+      "found": 454,
+      "false_alarms": 61,
+      "recall": 0.418,
+      "precision": 0.882,
+      "f1": 0.567,
+      "false_alarms_per_hour": 276.5
+    },
+    "moving=sit": {
+      "recordings": 126,
+      "hours": 0.33,
+      "coughs": 1563,
+      "found": 755,
+      "false_alarms": 107,
+      "recall": 0.483,
+      "precision": 0.876,
+      "f1": 0.623,
+      "false_alarms_per_hour": 326.2
+    },
+    "moving=walk": {
+      "recordings": 126,
+      "hours": 0.33,
+      "coughs": 1642,
+      "found": 762,
+      "false_alarms": 96,
+      "recall": 0.464,
+      "precision": 0.888,
+      "f1": 0.61,
+      "false_alarms_per_hour": 294.2
+    }
+  }
+}

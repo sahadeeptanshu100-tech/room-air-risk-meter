@@ -125,8 +125,25 @@ BURST_FEATURE_SLICE = slice(-3, None)
 # --------------------------------------------------------------------------
 
 def attenuate(x: np.ndarray, metres: float, ref_m: float = 1.0) -> np.ndarray:
-    """Inverse-square drop with distance from the microphone."""
-    return x * (ref_m / max(metres, ref_m)) ** 1.0
+    """Sound pressure falls as 1/distance from the microphone.
+
+    On its own this changes nothing a detector here can see, because
+    `clip_features` rescales every clip to the same peak. Distance only matters
+    against a background that stays put, so test it with `cough_at_distance`.
+    """
+    return x * (ref_m / max(metres, ref_m))
+
+
+def cough_at_distance(x: np.ndarray, noise: np.ndarray, metres: float,
+                      snr_db_at_1m: float, rng: np.random.Generator) -> np.ndarray:
+    """A sound at `metres`, over room noise that does not move.
+
+    The noise level is set against the sound as heard at 1 m and then kept, so
+    moving from 1 m to 3 m costs 9.5 dB of signal-to-noise ratio. Room echo is
+    not modelled here; see pretrained/audio.py for that.
+    """
+    drop_db = 20.0 * math.log10(max(metres, 1.0))
+    return mix_noise(attenuate(x, metres), noise, snr_db_at_1m - drop_db, rng)
 
 
 def mix_noise(x: np.ndarray, noise: np.ndarray, snr_db: float,
@@ -173,32 +190,43 @@ class LoudnessBaseline:
 
 
 class LogisticRegression:
-    """Plain logistic regression, gradient descent, no dependencies."""
+    """Class-weighted logistic regression, run until it converges.
+
+    An earlier version took fixed gradient steps that were too large for these
+    features. It never settled, so its scores moved around from run to run of
+    what should have been the same problem.
+    """
 
     name = "log-mel + logistic regression"
 
-    def __init__(self, lr: float = 0.3, epochs: int = 600, l2: float = 1e-3):
-        self.lr, self.epochs, self.l2 = lr, epochs, l2
+    def __init__(self, l2: float = 1e-3, max_iter: int = 5000):
+        self.l2, self.max_iter = l2, max_iter
         self.w = None
         self.b = 0.0
         self.mu = None
         self.sd = None
+        self.converged = False
+
+    def loss_and_gradient(self, wb, Z, y):
+        w, b = wb[:-1], wb[-1]
+        s = Z @ w + b
+        pos_weight = (len(y) - y.sum()) / max(y.sum(), 1.0)
+        w_i = np.where(y > 0.5, pos_weight, 1.0)
+        loss = (w_i * (np.logaddexp(0.0, s) - y * s)).mean() + self.l2 / 2 * (w @ w)
+        g = w_i * (1.0 / (1.0 + np.exp(-np.clip(s, -500, 500))) - y) / len(y)
+        return loss, np.concatenate([Z.T @ g + self.l2 * w, [g.sum()]])
 
     def fit(self, X, y):
+        from scipy.optimize import minimize
         self.mu = X.mean(axis=0)
         self.sd = X.std(axis=0) + 1e-8
         Z = (X - self.mu) / self.sd
-        y = y.astype(np.float64)
-        n, d = Z.shape
-        self.w = np.zeros(d)
-        self.b = 0.0
-        pos_weight = (len(y) - y.sum()) / max(y.sum(), 1.0)
-        w_i = np.where(y > 0.5, pos_weight, 1.0)
-        for _ in range(self.epochs):
-            p = 1.0 / (1.0 + np.exp(-(Z @ self.w + self.b)))
-            g = (p - y) * w_i
-            self.w -= self.lr * (Z.T @ g / n + self.l2 * self.w)
-            self.b -= self.lr * g.mean()
+        res = minimize(self.loss_and_gradient, np.zeros(Z.shape[1] + 1),
+                       args=(Z, np.asarray(y, dtype=np.float64)), jac=True,
+                       method="L-BFGS-B",
+                       options={"maxiter": self.max_iter, "maxfun": 2 * self.max_iter})
+        self.w, self.b = res.x[:-1], float(res.x[-1])
+        self.converged = bool(res.success)
         return self
 
     def decision(self, X):
